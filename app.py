@@ -17,6 +17,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+db_initialized = False
 
 # ════════════════════════════════════════
 #  MODELS
@@ -150,9 +151,18 @@ def seed_db():
 
 
 def init_db():
+    global db_initialized
     db.create_all()
     # Seed only when the database is empty, so deploys don't duplicate rows.
     seed_db()
+    db_initialized = True
+
+
+@app.before_request
+def ensure_db_ready():
+    global db_initialized
+    if not db_initialized:
+        init_db()
 
     if PG.query.count() == 0:
         owner = User.query.filter_by(username="owner").first()
