@@ -7,11 +7,14 @@ import os
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "nivaas_secret_default_2024")
+os.makedirs(app.instance_path, exist_ok=True)
 
 # For Render or local SQLite
 database_url = os.environ.get("DATABASE_URL", "sqlite:///nivaas.db")
 if database_url.startswith("postgres://"):
     database_url = database_url.replace("postgres://", "postgresql://", 1)
+elif database_url == "sqlite:///nivaas.db":
+    database_url = f"sqlite:///{os.path.join(app.instance_path, 'nivaas.db')}"
 
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
